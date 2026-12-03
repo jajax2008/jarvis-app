@@ -2,9 +2,9 @@
 const STORAGE_KEY = 'jarvis_config_v1';
 
 const defaults = {
-  apiBase: 'https://api.openai.com/v1',
+  apiBase: 'https://brain-jarvis.jasper-esclamado02.workers.dev/v1',
   apiKey: '',
-  apiModel: 'gpt-4o-mini',
+  apiModel: 'openai/gpt-oss-120b',
   voiceReplies: true,
 };
 
@@ -44,8 +44,14 @@ function loadConfig() {
 }
 
 function saveConfigFromUI() {
+  let rawBase = $('apiBase').value.trim() || defaults.apiBase;
+  if (rawBase && !/^https?:\/\//i.test(rawBase)) {
+    rawBase = 'https://' + rawBase;
+  }
+  rawBase = rawBase.replace(/\/+$/, '');
+
   config = {
-    apiBase: $('apiBase').value.trim() || defaults.apiBase,
+    apiBase: rawBase,
     apiKey: $('apiKey').value.trim(),
     apiModel: $('apiModel').value.trim() || defaults.apiModel,
     voiceReplies: $('voiceReplies').checked,
@@ -191,14 +197,18 @@ function stopSpeaking() {
 
 // OpenAI-compatible chat completion API caller
 async function callLLM(messages) {
-  const base = (config.apiBase || 'https://api.openai.com/v1').replace(/\/+$/, '');
+  let base = (config.apiBase || defaults.apiBase).trim();
+  if (base && !/^https?:\/\//i.test(base)) {
+    base = 'https://' + base;
+  }
+  base = base.replace(/\/+$/, '');
   const url = `${base}/chat/completions`;
 
   const headers = { 'Content-Type': 'application/json' };
   if (config.apiKey) headers['Authorization'] = `Bearer ${config.apiKey}`;
 
   const body = JSON.stringify({
-    model: config.apiModel || 'gpt-4o-mini',
+    model: config.apiModel || defaults.apiModel,
     messages: [
       {
         role: 'system',

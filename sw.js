@@ -1,5 +1,5 @@
 /* J.A.R.V.I.S Service Worker — cache-first shell */
-const CACHE = 'jarvis-v1';
+const CACHE = 'jarvis-v2';
 const SHELL = ['index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', (evt) => {
